@@ -2,16 +2,20 @@
 
 What Report Builder does and how to use it. To build the package yourself, see [Building](building.md).
 
-- [Accessing the plugin](#accessing-the-plugin)
-- [Reports](#reports)
-- [Templates](#templates)
-- [Settings](#settings)
-- [Notes and limitations](#notes-and-limitations)
+- [User Guide](#user-guide)
+  - [Accessing the plugin](#accessing-the-plugin)
+  - [Reports](#reports)
+  - [Templates](#templates)
+  - [Settings](#settings)
+  - [Notes and limitations](#notes-and-limitations)
 
 ## Accessing the plugin
 
-1. Install the package in **VSPC > Configuration > Plugins > Catalog**. To build it yourself, see [Building](building.md#build).
-2. Open it from **Configuration > Plugins > Report Builder**. The plugin has three pages: **Reports**, **Templates** and **Settings**.
+1. Download `ReportBuilder.<version>.nupkg` from this repository's [releases](https://github.com/VeeamHub/vspc-report-builder/releases).
+2. Upload it in **VSPC > Configuration > Catalog > Upload Custom Plugin**.
+3. Wait 10 seconds
+4. Refresh browser until the new plugin shows a status of `Configured`
+5. Click on the newly installed Plugin Manager box
 
 Only users with the **Portal Administrator** role can open and use the plugin. The UI is registered for that role only, and the service checks the role on every request, so other users can't open the plugin or call its API.
 
