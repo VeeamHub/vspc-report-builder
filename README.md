@@ -13,8 +13,11 @@ Only users with the **Portal Administrator** role can open and use the plugin.
 > [!TIP]
 > Install this plugin and more using the [Plugin Manager](https://github.com/VeeamHub/veeam-custom-plugins)!
 
-1. Install the package in **VSPC > Configuration > Plugins > Catalog**.
-2. Open it from **Configuration > Plugins > Report Builder**.
+1. Download `ReportBuilder.<version>.nupkg` from this repository's [releases](https://github.com/VeeamHub/vspc-report-builder/releases).
+2. Upload it in **VSPC > Configuration > Catalog > Upload Custom Plugin**.
+3. Wait 10 seconds
+4. Refresh browser until the new plugin shows a status of `Configured`
+5. Click on the newly installed Plugin Manager box
 
 ## 📗 Documentation
 
