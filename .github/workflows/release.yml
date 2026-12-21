@@ -1,4 +1,4 @@
-# Builds, signs and publishes Plugin Manager when a version tag (v1.2.3) is pushed.
+# Builds, signs and publishes Report Builder when a version tag (v1.2.3) is pushed.
 # Repository secrets: SIGNING_CERT_BASE64 (the code-signing .p12, base64-encoded) and SIGNING_CERT_PASSWORD.
 name: Release
 
@@ -50,4 +50,4 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" build/*.nupkg --title "Plugin Manager ${GITHUB_REF_NAME#v}" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" build/*.nupkg --title "Report Builder ${GITHUB_REF_NAME#v}" --generate-notes
