@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2010/07/nuspec.xsd">
+    <metadata>
+        <id>ReportBuilder</id>
+        <version>1.0.0</version>
+        <description>Custom report builder for Veeam Service Provider Console. Select VSPC metrics, order them, and generate scheduled JSON or CSV reports.</description>
+        <authors>Chris Arceneaux</authors>
+        <icon>content\any\any\ui-content\favicon.png</icon>
+    </metadata>
+    <files>
+        <file src="content\**\*.*" exclude="content\**\*.map" target="content\" />
+    </files>
+</package>

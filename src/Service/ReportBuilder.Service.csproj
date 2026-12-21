@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>ReportBuilder.Service</RootNamespace>
+    <AssemblyName>ReportBuilder.Service</AssemblyName>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <NuspecFile>..\..\ReportBuilder.nuspec</NuspecFile>
+    <!-- Reproducible builds: record a fixed source path instead of the folder the repository was cloned into,
+         so the same commit builds byte-identical ReportBuilder.Service.exe and .pdb on any machine. -->
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/_/src/Service</PathMap>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ReportBuilder.Service.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Grpc.AspNetCore" Version="2.61.0" />
+    <PackageReference Include="Grpc.Tools" Version="2.62.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="MailKit" Version="4.18.2" />
+    <PackageReference Include="Microsoft.AspNetCore.SpaServices.Extensions" Version="8.0.10" />
+    <PackageReference Include="NReco.Logging.File" Version="1.2.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Metrics\metric-catalog.json" LogicalName="ReportBuilder.Service.metric-catalog.json" />
+    <EmbeddedResource Include="Templates\builtin-templates.json" LogicalName="ReportBuilder.Service.builtin-templates.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\content\**\*.*" Link="content\%(RecursiveDir)\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Protobuf Include="Protos/**/*.proto" ProtoRoot="Protos/" Link="Protos\%(RecursiveDir)\%(Filename)%(Extension)" AdditionalImportDirs="Protos/%(RecursiveDir)/" GrpcServices="Client" />
+  </ItemGroup>
+</Project>

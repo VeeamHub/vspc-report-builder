@@ -1,0 +1,20 @@
+# Check out every text file with LF on every OS, so a clone builds the same plugin on Windows, macOS and Linux:
+# the embedded metric catalog and built-in templates, the UI sources and the scripts keep identical bytes.
+* text=auto eol=lf
+
+# cmd.exe expects CRLF in batch files.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files: never convert or diff as text.
+*.tgz binary
+*.png binary
+*.ico binary
+*.jpg binary
+*.gif binary
+*.woff binary
+*.woff2 binary
+*.p12 binary
+*.pfx binary
+*.nupkg binary
+*.zip binary

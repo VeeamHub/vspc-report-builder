@@ -1,0 +1,417 @@
+openapi: 3.0.3
+info:
+  title: Veeam Report Builder Plugin
+  version: 1.0.0
+servers:
+  - url: https://localhost/
+tags:
+  - name: Metrics
+  - name: Reports
+  - name: Runs
+  - name: Settings
+  - name: Templates
+  - name: Pages
+
+#
+# Not published (called by VSPC directly):
+#   /api/v1/healthcheck, /api/v1/readiness, /api/v1/logs, /api/v1/localdata
+#
+paths:
+  /api/v1/metrics:
+    get:
+      tags: [Metrics]
+      summary: Get hierarchical catalog of reportable VSPC metrics
+      operationId: getMetrics
+      responses:
+        '200': { description: Successful operation }
+        '401': { description: Unauthenticated }
+        '403': { description: Forbidden }
+
+  /api/v1/organizations:
+    get:
+      tags: [Reports]
+      summary: Get companies and resellers a report can be limited to
+      operationId: getOrganizations
+      responses:
+        '200': { description: Successful operation }
+        '401': { description: Unauthenticated }
+        '403': { description: Forbidden }
+
+  /api/v1/settings/email:
+    get:
+      tags: [Settings]
+      summary: Get email delivery settings (SMTP settings are read from VSPC)
+      operationId: getEmailSettings
+      responses:
+        '200': { description: Successful operation }
+    put:
+      tags: [Settings]
+      summary: Save the SMTP password and optional sender address
+      operationId: setEmailSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password: { type: string, nullable: true }
+                clearPassword: { type: boolean }
+                from: { type: string, nullable: true }
+      responses:
+        '200': { description: Successful operation }
+        '400': { description: Validation error }
+
+  /api/v1/templates:
+    get:
+      tags: [Templates]
+      summary: Get all report templates
+      operationId: getTemplates
+      responses:
+        '200': { description: Successful operation }
+    post:
+      tags: [Templates]
+      summary: Create a report template
+      operationId: createTemplate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TemplateInput' }
+      responses:
+        '200': { description: Successful operation }
+        '400': { description: Validation error }
+        '409': { description: A template with this name already exists }
+
+  /api/v1/templates/builtin:
+    get:
+      tags: [Templates]
+      summary: Get the read-only templates that ship with the plugin
+      operationId: getBuiltInTemplates
+      responses:
+        '200': { description: Successful operation }
+
+  /api/v1/templates/import:
+    post:
+      tags: [Templates]
+      summary: Import report templates; unknown metrics are skipped, and taken names are overwritten when asked or get a number
+      operationId: importTemplates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [templates]
+              properties:
+                templates:
+                  type: array
+                  maxItems: 100
+                  items: { $ref: '#/components/schemas/TemplateImportItem' }
+      responses:
+        '200': { description: Successful operation }
+        '400': { description: Validation error }
+
+  /api/v1/templates/{templateId}:
+    parameters:
+      - name: templateId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    put:
+      tags: [Templates]
+      summary: Edit a report template
+      operationId: updateTemplate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TemplateInput' }
+      responses:
+        '200': { description: Successful operation }
+        '400': { description: Validation error }
+        '404': { description: Not found }
+        '409': { description: Another template has this name }
+    delete:
+      tags: [Templates]
+      summary: Delete a report template
+      operationId: deleteTemplate
+      responses:
+        '200': { description: Successful operation }
+        '404': { description: Not found }
+
+  /api/v1/settings/general:
+    get:
+      tags: [Settings]
+      summary: Get general plugin settings
+      operationId: getGeneralSettings
+      responses:
+        '200': { description: Successful operation }
+    put:
+      tags: [Settings]
+      summary: Save general plugin settings
+      operationId: setGeneralSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [runLogLevel]
+              properties:
+                runLogLevel: { type: string, enum: [Error, Warning, Information, Debug] }
+      responses:
+        '200': { description: Successful operation }
+        '400': { description: Validation error }
+
+  /api/v1/settings/email/test:
+    post:
+      tags: [Settings]
+      summary: Send a test email
+      operationId: testEmailSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [to]
+              properties:
+                to: { type: string }
+      responses:
+        '200': { description: Successful operation }
+        '400': { description: Email could not be sent }
+
+  /api/v1/timezones:
+    get:
+      tags: [Reports]
+      summary: Get time zones available for scheduling
+      operationId: getTimeZones
+      responses:
+        '200': { description: Successful operation }
+        '401': { description: Unauthenticated }
+        '403': { description: Forbidden }
+
+  /api/v1/reports:
+    get:
+      tags: [Reports]
+      summary: Get all report definitions
+      operationId: getReports
+      responses:
+        '200': { description: Successful operation }
+        '401': { description: Unauthenticated }
+        '403': { description: Forbidden }
+    post:
+      tags: [Reports]
+      summary: Create report definition
+      operationId: createReport
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReportInput' }
+      responses:
+        '200': { description: Successful operation }
+        '400': { description: Validation error }
+        '401': { description: Unauthenticated }
+        '403': { description: Forbidden }
+
+  /api/v1/reports/{reportId}:
+    parameters:
+      - $ref: '#/components/parameters/ReportId'
+    get:
+      tags: [Reports]
+      summary: Get report definition
+      operationId: getReport
+      responses:
+        '200': { description: Successful operation }
+        '404': { description: Not found }
+    put:
+      tags: [Reports]
+      summary: Update report definition
+      operationId: updateReport
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReportInput' }
+      responses:
+        '200': { description: Successful operation }
+        '400': { description: Validation error }
+        '404': { description: Not found }
+    delete:
+      tags: [Reports]
+      summary: Delete report definition and its generated files
+      operationId: deleteReport
+      responses:
+        '200': { description: Successful operation }
+        '404': { description: Not found }
+
+  /api/v1/reports/{reportId}/scheduling:
+    parameters:
+      - $ref: '#/components/parameters/ReportId'
+    put:
+      tags: [Reports]
+      summary: Enable or disable report scheduling
+      operationId: setReportScheduling
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled]
+              properties:
+                enabled: { type: boolean }
+      responses:
+        '200': { description: Successful operation }
+        '404': { description: Not found }
+
+  /api/v1/reports/{reportId}/run:
+    parameters:
+      - $ref: '#/components/parameters/ReportId'
+    post:
+      tags: [Runs]
+      summary: Queue report for immediate generation
+      operationId: runReport
+      responses:
+        '200': { description: Successful operation }
+        '404': { description: Not found }
+        '409': { description: Report generation already in progress }
+
+  /api/v1/reports/{reportId}/runs:
+    parameters:
+      - $ref: '#/components/parameters/ReportId'
+    get:
+      tags: [Runs]
+      summary: Get generation history of a report
+      operationId: getReportRuns
+      responses:
+        '200': { description: Successful operation }
+        '404': { description: Not found }
+
+  /api/v1/reports/{reportId}/runs/{runId}/send:
+    parameters:
+      - $ref: '#/components/parameters/ReportId'
+      - name: runId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      tags: [Runs]
+      summary: Email a generated report file, to the given recipients or else the report's
+      operationId: sendReportRun
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SendRunInput' }
+      responses:
+        '200': { description: Successful operation }
+        '400': { description: Email could not be sent }
+        '404': { description: Not found }
+
+  /api/v1/reports/{reportId}/runs/{runId}/content:
+    parameters:
+      - $ref: '#/components/parameters/ReportId'
+      - name: runId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Runs]
+      summary: Get generated report file content
+      operationId: getReportRunContent
+      responses:
+        '200': { description: Successful operation }
+        '404': { description: Not found }
+
+  # Page: the Report Builder UI is served by the plugin service (SPA fallback to index.html).
+  # VSPC only proxies declared paths, so without this /plugins/{pluginId}/ returns 404.
+  /:
+    post:
+      tags: [Pages]
+      summary: Report Builder page
+      operationId: getIndexHtmlPage
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            text/html:
+              schema:
+                type: object
+
+components:
+  parameters:
+    ReportId:
+      name: reportId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    TemplateInput:
+      type: object
+      required: [name, metrics]
+      properties:
+        name: { type: string, maxLength: 128 }
+        description: { type: string, maxLength: 1024 }
+        metrics:
+          type: array
+          description: Metric IDs. Array order defines order in reports created from the template.
+          maxItems: 100
+          items: { type: string }
+    SendRunInput:
+      type: object
+      properties:
+        recipients:
+          type: array
+          maxItems: 50
+          description: 'Recipients for this send only; the report keeps its own'
+          items: { type: string }
+    TemplateImportItem:
+      type: object
+      required: [name, metrics]
+      properties:
+        name: { type: string, maxLength: 128 }
+        description: { type: string, maxLength: 1024 }
+        version: { type: integer, minimum: 1, description: 'Version from the file; kept when imported as a new template' }
+        metrics:
+          type: array
+          maxItems: 100
+          items: { type: string }
+        overwrite: { type: boolean, description: 'Replace the existing template with the same name' }
+    ReportInput:
+      type: object
+      required: [name, format, metrics, schedule]
+      properties:
+        name: { type: string, maxLength: 128 }
+        description: { type: string, maxLength: 1024 }
+        format: { type: string, enum: [Json, Csv] }
+        retentionCount: { type: integer, minimum: 1, maximum: 100 }
+        scope:
+          type: object
+          properties:
+            mode: { type: string, enum: [All, Selected] }
+            companyUids: { type: array, items: { type: string, format: uuid } }
+            resellerUids: { type: array, items: { type: string, format: uuid } }
+        email:
+          type: object
+          properties:
+            enabled: { type: boolean }
+            recipients: { type: array, maxItems: 50, items: { type: string, format: email } }
+            subject: { type: string, maxLength: 256 }
+        metrics:
+          type: array
+          description: Selected metric IDs. Array order defines order in the report.
+          items: { type: string }
+        schedule:
+          type: object
+          properties:
+            enabled: { type: boolean }
+            frequency: { type: string, enum: [Hourly, Daily, Weekly, Monthly] }
+            time: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
+            daysOfWeek:
+              type: array
+              items: { type: string, enum: [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday] }
+            dayOfMonth: { type: integer, minimum: 1, maximum: 31 }
+            timeZoneId: { type: string }

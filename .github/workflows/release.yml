@@ -1,0 +1,53 @@
+# Builds, signs and publishes Plugin Manager when a version tag (v1.2.3) is pushed.
+# Repository secrets: SIGNING_CERT_BASE64 (the code-signing .p12, base64-encoded) and SIGNING_CERT_PASSWORD.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          dotnet-version: 8.0.x
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Check the tag matches the package version
+        run: |
+          version=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' ReportBuilder.nuspec)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match ReportBuilder.nuspec version $version."
+            exit 1
+          fi
+
+      - name: Test
+        run: dotnet test tests/Service.Tests
+
+      - name: Build and sign
+        env:
+          SIGNING_CERT_BASE64: ${{ secrets.SIGNING_CERT_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
+        run: |
+          if [ -z "$SIGNING_CERT_BASE64" ]; then echo "::error::Set the SIGNING_CERT_BASE64 secret."; exit 1; fi
+          # build.sh would otherwise ask for the password, and there's nobody to answer on a runner.
+          if [ -z "$CERT_PASSWORD" ]; then echo "::error::Set the SIGNING_CERT_PASSWORD secret."; exit 1; fi
+          (umask 077 && echo "$SIGNING_CERT_BASE64" | base64 -d > "$RUNNER_TEMP/sign.p12")
+          CERT_PATH="$RUNNER_TEMP/sign.p12" ./build.sh < /dev/null
+          rm -f "$RUNNER_TEMP/sign.p12"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" build/*.nupkg --title "Plugin Manager ${GITHUB_REF_NAME#v}" --generate-notes

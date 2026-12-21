@@ -1,0 +1,183 @@
+[
+  {
+    "id": "daily-health-check",
+    "name": "Daily Health Check",
+    "category": "Daily operations",
+    "version": 1,
+    "description": "What needs attention today: triggered alarms, backup servers, management agents and the state of backup jobs.",
+    "metrics": [
+      "GetActiveAlarms",
+      "GetBackupServers",
+      "GetManagementAgents",
+      "GetUnverifiedAgents",
+      "GetBackupServerJobs",
+      "GetBackupAgentJobs",
+      "GetVb365Jobs"
+    ]
+  },
+  {
+    "id": "backup-job-inventory",
+    "name": "Backup Job Inventory",
+    "category": "Daily operations",
+    "version": 1,
+    "description": "Every backup, copy and replication job, by job type.",
+    "metrics": [
+      "GetBackupServerJobs",
+      "GetBackupServerBackupVmJobs",
+      "GetBackupServerBackupCopyJobs",
+      "GetBackupServerReplicationVmJobs",
+      "GetBackupServerAgentJobs",
+      "GetBackupAgentJobs",
+      "GetBackupServerFileShareJobs",
+      "GetBackupServerObjectStorageBackupJobs",
+      "GetVb365Jobs"
+    ]
+  },
+  {
+    "id": "protection-and-restore-points",
+    "name": "Protection & Restore Points",
+    "category": "Daily operations",
+    "version": 1,
+    "description": "What is protected and how recent the latest restore points are, for RPO and SLA reviews.",
+    "metrics": [
+      "GetProtectedVirtualMachines",
+      "GetProtectedVirtualMachinesLatestRestorePoints",
+      "GetProtectedComputersManagedByConsole",
+      "GetProtectedComputersManagedByConsoleLatestRestorePoints",
+      "GetProtectedComputersManagedByBackupServer",
+      "GetProtectedComputersManagedByBackupServerLatestRestorePoints",
+      "GetProtectedOnPremisesFileShares",
+      "GetVb365ProtectedObjects",
+      "GetProtectedCloudVirtualMachines"
+    ]
+  },
+  {
+    "id": "cloud-connect-tenant-usage",
+    "name": "Cloud Connect Tenant Usage",
+    "category": "Billing and capacity",
+    "version": 1,
+    "description": "Cloud Connect tenants with their backup and replication quotas compared to actual usage.",
+    "metrics": [
+      "GetTenants",
+      "GetTenantsBackupResources",
+      "GetTenantsBackupResourcesUsages",
+      "GetTenantsReplicationResourcesUsages",
+      "GetCloudBackups"
+    ]
+  },
+  {
+    "id": "company-service-usage",
+    "name": "Company Service Usage",
+    "category": "Billing and capacity",
+    "version": 1,
+    "description": "Services and licenses used by each company, for monthly billing.",
+    "metrics": [
+      "GetCompanies",
+      "GetCompaniesAggregatedUsage",
+      "GetOrganizationsLicenseUsage",
+      "GetSubscriptionPlans"
+    ]
+  },
+  {
+    "id": "reseller-overview",
+    "name": "Reseller Overview",
+    "category": "Billing and capacity",
+    "version": 1,
+    "description": "Resellers with their service usage, backup and replication usage and license resources.",
+    "metrics": [
+      "GetResellers",
+      "GetResellersAggregatedUsage",
+      "GetResellersSiteBackupResourcesUsages",
+      "GetResellersSiteReplicationResourcesUsages",
+      "GetResellersLicenseResources"
+    ]
+  },
+  {
+    "id": "monthly-license-usage",
+    "name": "Monthly License Usage",
+    "category": "Billing and capacity",
+    "version": 2,
+    "description": "License usage across Veeam Service Provider Console.",
+    "metrics": [
+      "GetLatestLicensingReports"
+    ]
+  },
+  {
+    "id": "infrastructure-inventory",
+    "name": "Infrastructure Inventory",
+    "category": "Infrastructure and coverage",
+    "version": 1,
+    "description": "Backup infrastructure: servers, repositories, proxies, WAN accelerators, Cloud Connect sites and gateways.",
+    "metrics": [
+      "GetBackupServers",
+      "GetBackupRepositories",
+      "GetBackupProxies",
+      "GetBackupWanAccelerators",
+      "GetSites",
+      "GetCloudGateways",
+      "GetVb365Servers",
+      "GetVOneServers",
+      "GetEnterpriseManagers"
+    ]
+  },
+  {
+    "id": "microsoft-365-protection",
+    "name": "Microsoft 365 Protection",
+    "category": "Infrastructure and coverage",
+    "version": 1,
+    "description": "Veeam Backup for Microsoft 365 servers, organizations, jobs and protected objects for each customer.",
+    "metrics": [
+      "GetVb365Servers",
+      "GetVb365Organizations",
+      "GetVb365OrganizationsToCompanyMappings",
+      "GetVb365Jobs",
+      "GetVb365ProtectedObjects",
+      "GetCompaniesVb365BackupResources"
+    ]
+  },
+  {
+    "id": "endpoint-agent-coverage",
+    "name": "Endpoint Agent Coverage",
+    "category": "Infrastructure and coverage",
+    "version": 1,
+    "description": "Management agents, backup agents, their jobs and policies, and discovered computers, to find unprotected endpoints.",
+    "metrics": [
+      "GetManagementAgents",
+      "GetUnverifiedAgents",
+      "GetBackupAgents",
+      "GetBackupAgentJobs",
+      "GetBackupPolicies",
+      "GetDiscoveryComputers"
+    ]
+  },
+  {
+    "id": "public-cloud-protection",
+    "name": "Public Cloud Protection",
+    "category": "Infrastructure and coverage",
+    "version": 1,
+    "description": "Veeam Backup for Public Clouds appliances, policies, protected workloads and repositories.",
+    "metrics": [
+      "GetPublicCloudAppliances",
+      "GetPublicCloudPolicies",
+      "GetProtectedCloudVirtualMachines",
+      "GetProtectedCloudDatabases",
+      "GetProtectedCloudFileShares",
+      "GetPublicCloudRepositories"
+    ]
+  },
+  {
+    "id": "access-and-security-audit",
+    "name": "Access & Security Audit",
+    "category": "Security",
+    "version": 1,
+    "description": "Users, portal administrators, single sign-on settings, the activity log and certificates, for periodic access reviews. The activity log can be large.",
+    "metrics": [
+      "GetUsers",
+      "GetLocalUserRules",
+      "GetIdentityProviders",
+      "GetOrganizationsIdentityProvidersRules",
+      "GetActivityLogs",
+      "GetAllAvailableCertificates"
+    ]
+  }
+]
