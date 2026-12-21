@@ -15,7 +15,7 @@ What Report Builder does and how to use it. To build the package yourself, see [
 2. Upload it in **VSPC > Configuration > Catalog > Upload Custom Plugin**.
 3. Wait 10 seconds
 4. Refresh browser until the new plugin shows a status of `Configured`
-5. Click on the newly installed Plugin Manager box
+5. Click on the newly installed Report Builder box
 
 Only users with the **Portal Administrator** role can open and use the plugin. The UI is registered for that role only, and the service checks the role on every request, so other users can't open the plugin or call its API.
 
